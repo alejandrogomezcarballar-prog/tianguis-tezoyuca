@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tianguis web tezo-Express | DyA ❤️</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: transparent !important;
+      color: #f0fdf4;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    #capa-video-fondo-comercio {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -30;
+      overflow: hidden;
+      pointer-events: none;
+      background: #071912;
+    }
+
+    #canvas-respaldo-comercio {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    #video-fondo-tianguis {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 2;
+      opacity: 0.94;
+    }
+
+    #velo-forest-comercio {
+      position: fixed;
+      inset: 0;
+      z-index: -20;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(6, 24, 17, 0.34) 0%,
+        rgba(8, 32, 22, 0.28) 45%,
+        rgba(5, 19, 14, 0.42) 100%
+      );
+    }
+
+    .glass-forest {
+      background: rgba(9, 34, 24, 0.62);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(52, 211, 153, 0.24);
+      box-shadow: 0 12px 32px rgba(2, 12, 8, 0.38);
+    }
+
+    .glass-forest-soft {
+      background: rgba(11, 40, 29, 0.54);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(110, 231, 183, 0.2);
+    }
+
+    .badge-abierto {
+      background: rgba(16, 185, 129, 0.22);
+      color: #a7f3d0;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+    }
+
+    .badge-cerrado {
+      background: rgba(244, 63, 94, 0.22);
+      color: #fecdd3;
+      border: 1px solid rgba(251, 113, 133, 0.45);
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(6, 24, 17, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(16, 185, 129, 0.45);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500 selection:text-slate-950">
+
+  <div id="capa-video-fondo-comercio" aria-hidden="true">
+    <canvas id="canvas-respaldo-comercio"></canvas>
+    <video
+      id="video-fondo-tianguis"
+      src="./VID-20261127-WA0000.mp4"
+      autoplay
+      loop
+      muted
+      playsinline
+    ></video>
+  </div>
+  <div id="velo-forest-comercio" aria-hidden="true"></div>
+
+  <header class="sticky top-0 z-40 glass-forest border-b border-emerald-400/25">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="relative w-12 h-12 rounded-2xl overflow-hidden border border-emerald-400/40 bg-emerald-950/70 flex items-center justify-center shadow-md shrink-0">
+          <video
+            id="video-logo-dya"
+            src="./logo.mp4"
+            autoplay
+            loop
+            muted
+            playsinline
+            class="w-full h-full object-cover"
+          ></video>
+          <div id="fallback-logo-dya" class="hidden w-full h-full flex flex-col items-center justify-center text-center bg-gradient-to-br from-emerald-800 to-teal-950">
+            <span class="text-xs font-extrabold tracking-tight text-amber-300 leading-none">DyA ❤️</span>
+            <span class="text-[9px] text-emerald-200 mt-0.5">TEZO</span>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">
+              Tianguis web tezo-Express
+            </h1>
+            <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/40">
+              DyA ❤️
+            </span>
+          </div>
+          <p class="text-xs text-emerald-100/85">
+            Mercado local, talleres, envíos y soluciones en Tezoyuca, Edo. de Méx.
+          </p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-2 flex-wrap text-xs font-semibold">
+        <a href="#vitrina-3d" class="px-3 py-1.5 rounded-xl bg-emerald-950/60 hover:bg-emerald-800/60 border border-emerald-400/25 transition">
+          Vitrina 3D
+        </a>
+        <a href="#ofertas-tezoyuca" class="px-3 py-1.5 rounded-xl bg-emerald-950/60 hover:bg-emerald-800/60 border border-emerald-400/25 transition">
+          Servicios
+        </a>
+        <a href="#directorio-barrio" class="px-3 py-1.5 rounded-xl bg-emerald-950/60 hover:bg-emerald-800/60 border border-emerald-400/25 transition">
+          Comercios
+        </a>
+        <a href="#alta-comercio-barrio" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition">
+          + Registrar Local
+        </a>
+        <button
+          type="button"
+          onclick="abrirModalAdmin()"
+          class="px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-300/40 transition"
+        >
+          🔒 Admin DyA
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-8">
+
+    <section id="vitrina-3d" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+      <div class="lg:col-span-7 glass-forest rounded-3xl p-6 flex flex-col justify-between space-y-5">
+        <div class="space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35">
+            <span>📍 Tezoyuca • Comercio de Barrio Conectado</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+            Impulsando el comercio local de Tezoyuca con tecnología práctica
+          </h2>
+          <p class="text-sm text-emerald-100/90 leading-relaxed">
+            Encuentra productos de empaque, asesoría de almacén, confección en taller, punto de venta web para tenderos, reparto en moto y los negocios de tu colonia en un solo lugar.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-3 pt-1">
+          <a
+            id="btn-whatsapp-principal"
+            href="https://wa.me/528441464515?text=Hola%20Alejandro%2C%20vengo%20de%20Tianguis%20web%20tezo-Express"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg transition"
+          >
+            📲 WhatsApp Directo (844 146 4515)
+          </a>
+          <a
+            id="btn-pos-externo"
+            href="https://tezo-express-app.pages.dev"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-5 py-2.5 rounded-2xl glass-forest-soft hover:bg-emerald-800/50 text-emerald-100 font-bold text-sm transition"
+          >
+            🧾 Abrir App POS TezoExpress
+          </a>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 pt-2 text-center">
+          <div class="glass-forest-soft rounded-2xl p-2.5">
+            <div class="text-base sm:text-lg font-extrabold text-amber-300">24/7</div>
+            <div class="text-[11px] text-emerald-100/80">Vitrina Digital</div>
+          </div>
+          <div class="glass-forest-soft rounded-2xl p-2.5">
+            <div class="text-base sm:text-lg font-extrabold text-emerald-300">Foto / MP4</div>
+            <div class="text-[11px] text-emerald-100/80">Por cada local</div>
+          </div>
+          <div class="glass-forest-soft rounded-2xl p-2.5">
+            <div class="text-base sm:text-lg font-extrabold text-cyan-300">Tezoyuca</div>
+            <div class="text-[11px] text-emerald-100/80">Envíos y trato directo</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 glass-forest rounded-3xl p-4 flex flex-col justify-between space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-200">
+            Escaparate 3D • DyA ❤️
+          </span>
+          <span id="estado-video-fondo" class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+            Fondo MP4 activo
+          </span>
+        </div>
+
+        <div class="relative w-full h-56 rounded-2xl overflow-hidden border border-emerald-400/30 bg-emerald-950/50">
+          <canvas id="escena-3d-tianguis" class="w-full h-full block"></canvas>
+          <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-emerald-950/75 border border-emerald-400/25 text-[11px]">
+            <span class="text-emerald-100 font-semibold">tezo-Express &amp; Alejandro Carballar</span>
+            <span class="text-amber-300 font-bold">DyA ❤️</span>
+          </div>
+        </div>
+
+        <p class="text-xs text-emerald-100/80 leading-relaxed">
+          Arrastra o toca la vitrina 3D para explorar los módulos de empaque, almacén, taller de costura y app para comercios.
+        </p>
+      </div>
+    </section>
+
+    <section id="ofertas-tezoyuca" class="space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 class="text-xl font-extrabold text-white">Soluciones y Productos Tezo-Express</h2>
+          <p class="text-xs text-emerald-100/85">Atención directa en Tezoyuca y alrededores</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <article class="glass-forest rounded-2xl p-5 flex flex-col justify-between space-y-3">
+          <div class="space-y-2">
+            <span class="text-2xl">🛍️</span>
+            <h3 class="text-base font-bold text-white">Costales, Megasacos y Bolsas Ecológicas</h3>
+            <p class="text-xs text-emerald-100/85 leading-relaxed">
+              Venta de costales, megasacos industriales y bolsas ecológicas confeccionadas en pellón y manta para comercios, bodegas y uso diario.
+            </p>
+          </div>
+          <a
+            href="https://wa.me/528441464515?text=Hola%20Alejandro%2C%20me%20interesan%20costales%2C%20megasacos%20o%20bolsas%20ecol%C3%B3gicas"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-block text-center px-3 py-2 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 text-emerald-100 font-bold text-xs border border-emerald-400/35 transition"
+          >
+            Cotizar por WhatsApp
+          </a>
+        </article>
+
+        <article class="glass-forest rounded-2xl p-5 flex flex-col justify-between space-y-3">
+          <div class="space-y-2">
+            <span class="text-2xl">🧵</span>
+            <h3 class="text-base font-bold text-white">Taller de Costura y Sellado</h3>
+            <p class="text-xs text-emerald-100/85 leading-relaxed">
+              Confección sobre medida en taller propio en Tezoyuca, además de herramientas ergonómicas de termosellado para bolsas de celofán y plástico.
+            </p>
+          </div>
+          <a
+            href="https://wa.me/528441464515?text=Hola%20Alejandro%2C%20busco%20informaci%C3%B3n%20del%20taller%20de%20costura%20y%20sellado"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-block text-center px-3 py-2 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 text-emerald-100 font-bold text-xs border border-emerald-400/35 transition"
+          >
+            Solicitar trabajo
+          </a>
+        </article>
+
+        <article class="glass-forest rounded-2xl p-5 flex flex-col justify-between space-y-3">
+          <div class="space-y-2">
+            <span class="text-2xl">📦</span>
+            <h3 class="text-base font-bold text-white">Consultor de Almacén e Inventarios</h3>
+            <p class="text-xs text-emerald-100/85 leading-relaxed">
+              Ordenamiento de bodegas, control de entradas y salidas, acomodo operativo y optimización de inventarios para negocios y almacenes.
+            </p>
+          </div>
+          <a
+            href="https://wa.me/528441464515?text=Hola%20Alejandro%2C%20me%20interesa%20asesor%C3%ADa%20como%20consultor%20de%20almac%C3%A9n"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-block text-center px-3 py-2 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 text-emerald-100 font-bold text-xs border border-emerald-400/35 transition"
+          >
+            Agendar asesoría
+          </a>
+        </article>
+
+        <article class="glass-forest rounded-2xl p-5 flex flex-col justify-between space-y-3">
+          <div class="space-y-2">
+            <span class="text-2xl">💻</span>
+            <h3 class="text-base font-bold text-white">App Punto de Venta (TezoExpress POS)</h3>
+            <p class="text-xs text-emerald-100/85 leading-relaxed">
+              Aplicación web para tenderos y negocios locales: escaneo con cámara, venta a granel, corte de caja y control práctico desde celular o laptop.
+            </p>
+          </div>
+          <a
+            href="https://wa.me/528441464515?text=Hola%20Alejandro%2C%20quiero%20probar%20la%20App%20POS%20para%20mi%20negocio"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-block text-center px-3 py-2 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 text-emerald-100 font-bold text-xs border border-emerald-400/35 transition"
+          >
+            Pedir demostración
+          </a>
+        </article>
+
+        <article class="glass-forest rounded-2xl p-5 flex flex-col justify-between space-y-3">
+          <div class="space-y-2">
+            <span class="text-2xl">🏍️</span>
+            <h3 class="text-base font-bold text-white">Mandados y Paquetería en Moto</h3>
+            <p class="text-xs text-emerald-100/85 leading-relaxed">
+              Entregas rápidas y diligencias locales en motocicleta dentro de Tezoyuca y ruta hacia Texcoco con comunicación directa.
+            </p>
+          </div>
+          <a
+            href="https://wa.me/528441464515?text=Hola%20Alejandro%2C%20necesito%20un%20env%C3%ADo%20o%20mandado%20en%20moto"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-block text-center px-3 py-2 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 text-emerald-100 font-bold text-xs border border-emerald-400/35 transition"
+          >
+            Pedir envío local
+          </a>
+        </article>
+
+        <article class="glass-forest rounded-2xl p-5 flex flex-col justify-between space-y-3">
+          <div class="space-y-2">
+            <span class="text-2xl">🛠️</span>
+            <h3 class="text-base font-bold text-white">Servicios a Domicilio en Tezoyuca</h3>
+            <p class="text-xs text-emerald-100/85 leading-relaxed">
+              Autolavado a domicilio, reparación de lavadoras, electricidad básica, carpintería y apoyo en diseño digital para negocios locales.
+            </p>
+          </div>
+          <a
+            href="https://wa.me/528441464515?text=Hola%20Alejandro%2C%20requiero%20un%20servicio%20a%20domicilio%20en%20Tezoyuca"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-block text-center px-3 py-2 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 text-emerald-100 font-bold text-xs border border-emerald-400/35 transition"
+          >
+            Consultar disponibilidad
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <section id="directorio-barrio" class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-extrabold text-white">Comercios de Barrio en Tezoyuca</h2>
+          <p class="text-xs text-emerald-100/85">
+            Locales con foto o video MP4 promocional y estado en tiempo real
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input
+            id="buscador-comercios"
+            type="search"
+            placeholder="Buscar local, giro o calle..."
+            oninput="renderizarComercios()"
+            class="px-3.5 py-2 rounded-xl text-xs bg-emerald-950/75 border border-emerald-400/30 text-white placeholder-emerald-200/50 focus:outline-none focus:border-emerald-300"
+          />
+          <select
+            id="filtro-estado-comercio"
+            onchange="renderizarComercios()"
+            class="px-3 py-2 rounded-xl text-xs bg-emerald-950/75 border border-emerald-400/30 text-white focus:outline-none"
+          >
+            <option value="todos">Todos los estados</option>
+            <option value="abierto">Solo Abiertos</option>
+            <option value="cerrado">Cerrados</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="grid-comercios-barrio" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <section id="alta-comercio-barrio" class="glass-forest rounded-3xl p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-400/20 pb-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-white">
+            Registrar Comercio de Barrio (con Foto o Video MP4)
+          </h2>
+          <p class="text-xs text-emerald-100/85">
+            Sube una imagen o un video promocional MP4 de tu local para publicarlo al instante en el directorio.
+          </p>
+        </div>
+        <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35">
+          Guardado local inmediato
+        </span>
+      </div>
+
+      <form id="form-comercio-barrio" onsubmit="guardarComercioBarrio(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        <div class="space-y-1.5">
+          <label for="comercio-nombre" class="font-bold text-emerald-100">Nombre del local *</label>
+          <input
+            id="comercio-nombre"
+            type="text"
+            required
+            placeholder="Ej. Abarrotes La Esquina / Antojitos Lupita"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-emerald-950/80 border border-emerald-400/30 text-white placeholder-emerald-200/45 focus:outline-none focus:border-emerald-300"
+          />
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="comercio-giro" class="font-bold text-emerald-100">Giro o categoría *</label>
+          <input
+            id="comercio-giro"
+            type="text"
+            required
+            placeholder="Ej. Tienda de abarrotes, Papelería, Taller, Comida"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-emerald-950/80 border border-emerald-400/30 text-white placeholder-emerald-200/45 focus:outline-none focus:border-emerald-300"
+          />
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="comercio-ubicacion" class="font-bold text-emerald-100">Ubicación / Calle en Tezoyuca *</label>
+          <input
+            id="comercio-ubicacion"
+            type="text"
+            required
+            placeholder="Ej. Av. Hidalgo #14, Centro, Tezoyuca"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-emerald-950/80 border border-emerald-400/30 text-white placeholder-emerald-200/45 focus:outline-none focus:border-emerald-300"
+          />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1.5">
+            <label for="comercio-whatsapp" class="font-bold text-emerald-100">WhatsApp (10 dígitos)</label>
+            <input
+              id="comercio-whatsapp"
+              type="tel"
+              placeholder="8441464515"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-emerald-950/80 border border-emerald-400/30 text-white placeholder-emerald-200/45 focus:outline-none focus:border-emerald-300"
+            />
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="comercio-estado" class="font-bold text-emerald-100">Estado actual</label>
+            <select
+              id="comercio-estado"
+              class="w-full px-3 py-2.5 rounded-xl bg-emerald-950/80 border border-emerald-400/30 text-white focus:outline-none"
+            >
+              <option value="abierto">🟢 Abierto ahora</option>
+              <option value="cerrado">🔴 Cerrado por ahora</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="md:col-span-2 space-y-1.5">
+          <label for="comercio-descripcion" class="font-bold text-emerald-100">Descripción breve y horario *</label>
+          <textarea
+            id="comercio-descripcion"
+            rows="2"
+            required
+            placeholder="Qué productos o servicios ofrece, promociones y horario de atención..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-emerald-950/80 border border-emerald-400/30 text-white placeholder-emerald-200/45 focus:outline-none focus:border-emerald-300"
+          ></textarea>
+        </div>
+
+        <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-2xl glass-forest-soft">
+          <div class="space-y-2">
+            <label for="comercio-archivo-media" class="block font-bold text-amber-200">
+              📎 Archivo de Foto o Video MP4 del local
+            </label>
+            <input
+              id="comercio-archivo-media"
+              type="file"
+              accept="image/*,video/mp4"
+              onchange="previsualizarMediaLocal(event)"
+              class="block w-full text-xs text-emerald-100 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-500 file:text-slate-950 hover:file:bg-emerald-400 cursor-pointer"
+            />
+            <p class="text-[11px] text-emerald-100/75">
+              Acepta foto (JPG, PNG, WebP) o video promocional corto en formato <strong>.MP4</strong>.
+            </p>
+            <div class="pt-1">
+              <label for="comercio-ruta-media" class="block font-semibold text-emerald-200 mb-1">
+                O indica ruta relativa del archivo en tu carpeta (ej. <code class="text-amber-200">./local1.mp4</code>)
+              </label>
+              <input
+                id="comercio-ruta-media"
+                type="text"
+                oninput="previsualizarRutaManual()"
+                placeholder="./mi-local.mp4 o ./foto-local.jpg"
+                class="w-full px-3 py-2 rounded-xl bg-emerald-950/80 border border-emerald-400/30 text-white placeholder-emerald-200/40 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div class="flex flex-col justify-center">
+            <span class="text-[11px] font-bold text-emerald-200 mb-1.5">Vista previa del local:</span>
+            <div id="contenedor-preview-media" class="w-full h-40 rounded-2xl overflow-hidden border border-emerald-400/30 bg-emerald-950/80 flex items-center justify-center text-center p-3">
+              <span class="text-xs text-emerald-200/65">
+                Selecciona una foto o un archivo .MP4 para previsualizarlo aquí
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="md:col-span-2 flex flex-wrap items-center justify-end gap-3 pt-1">
+          <button
+            type="button"
+            onclick="limpiarFormularioComercio()"
+            class="px-4 py-2.5 rounded-xl bg-emerald-950/80 hover:bg-emerald-900 text-emerald-200 font-bold border border-emerald-400/30 transition"
+          >
+            Limpiar formulario
+          </button>
+          <button
+            type="submit"
+            class="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold shadow-lg transition"
+          >
+            Publicar comercio en Tezoyuca
+          </button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="mt-10 glass-forest border-t border-emerald-400/20">
+    <div class="max-w-6xl mx-auto px-4 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-emerald-100/80">
+      <div>
+        <strong class="text-white">Tianguis web tezo-Express</strong> • Proyecto local de Alejandro Gómez Carballar • <span class="text-amber-300 font-bold">DyA ❤️</span>
+      </div>
+      <div>
+        Tezoyuca, Estado de México • Tel / WhatsApp: <strong class="text-emerald-200">844 146 4515</strong>
+      </div>
+    </div>
+  </footer>
+
+  <div id="modal-admin-dya" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="glass-forest w-full max-w-lg rounded-3xl p-6 space-y-4 border border-amber-300/40">
+      <div class="flex items-center justify-between border-b border-emerald-400/20 pb-3">
+        <h3 class="text-base font-extrabold text-amber-300">🔒 Panel Admin DyA ❤️</h3>
+        <button type="button" onclick="cerrarModalAdmin()" class="text-emerald-200 hover:text-white text-sm font-bold px-2 py-1">
+          ✕
+        </button>
+      </div>
+
+      <div id="admin-paso-pin" class="space-y-3 text-xs">
+        <p class="text-emerald-100/90">Ingresa tu PIN de administrador para configurar los videos MP4 y enlaces de Cloudflare Pages:</p>
+        <div class="flex gap-2">
+          <input
+            id="input-pin-admin"
+            type="password"
+            inputmode="numeric"
+            placeholder="PIN (1202)"
+            class="flex-1 px-3.5 py-2 rounded-xl bg-emerald-950/90 border border-emerald-400/35 text-white focus:outline-none"
+          />
+          <button
+            type="button"
+            onclick="verificarPinAdmin()"
+            class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold transition"
+          >
+            Entrar
+          </button>
+        </div>
+        <p id="error-pin-admin" class="hidden text-rose-300 font-semibold">PIN incorrecto. Intenta nuevamente.</p>
+      </div>
+
+      <div id="admin-panel-controles" class="hidden space-y-3 text-xs">
+        <div class="space-y-1">
+          <label for="admin-video-fondo" class="font-bold text-emerald-100">Video MP4 de Fondo Web</label>
+          <input
+            id="admin-video-fondo"
+            type="text"
+            class="w-full px-3 py-2 rounded-xl bg-emerald-950/90 border border-emerald-400/35 text-white font-mono"
+          />
+        </div>
+
+        <div class="space-y-1">
+          <label for="admin-video-logo" class="font-bold text-emerald-100">Video MP4 del Logo / Marca</label>
+          <input
+            id="admin-video-logo"
+            type="text"
+            class="w-full px-3 py-2 rounded-xl bg-emerald-950/90 border border-emerald-400/35 text-white font-mono"
+          />
+        </div>
+
+        <div class="space-y-1">
+          <label for="admin-url-pos" class="font-bold text-emerald-100">Enlace App POS (Cloudflare Pages)</label>
+          <input
+            id="admin-url-pos"
+            type="text"
+            class="w-full px-3 py-2 rounded-xl bg-emerald-950/90 border border-emerald-400/35 text-white font-mono"
+          />
+        </div>
+
+        <div class="space-y-1">
+          <label for="admin-whatsapp" class="font-bold text-emerald-100">Número WhatsApp (sin +52)</label>
+          <input
+            id="admin-whatsapp"
+            type="text"
+            class="w-full px-3 py-2 rounded-xl bg-emerald-950/90 border border-emerald-400/35 text-white font-mono"
+          />
+        </div>
+
+        <div class="flex flex-wrap justify-between gap-2 pt-2">
+          <button
+            type="button"
+            onclick="restaurarConfigDefault()"
+            class="px-3.5 py-2 rounded-xl bg-emerald-950 hover:bg-emerald-900 text-emerald-200 border border-emerald-400/30 font-bold"
+          >
+            Restaurar valores raíz
+          </button>
+          <button
+            type="button"
+            onclick="guardarConfigAdmin()"
+            class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold"
+          >
+            Guardar cambios
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CLAVE_CONFIG = "tezo_express_config_v3";
+    const CLAVE_COMERCIOS = "tezo_express_comercios_barrio_v3";
+
+    const CONFIG_DEFAULT = {
+      videoFondoUrl: "./VID-20261127-WA0000.mp4",
+      videoLogoUrl: "./logo.mp4",
+      urlPos: "https://tezo-express-app.pages.dev",
+      whatsapp: "8441464515"
+    };
+
+    const COMERCIOS_INICIALES = [
+      {
+        id: "local-1",
+        nombre: "Taller de Costura y Empaque DyA",
+        giro: "Costales, Megasacos y Bolsas de Manta/Pellón",
+        ubicacion: "Tezoyuca Centro, Edo. de Méx.",
+        whatsapp: "8441464515",
+        estado: "abierto",
+        descripcion: "Fabricación de bolsas ecológicas de pellón y manta, venta de costales, megasacos y termosellado de bolsas.",
+        mediaTipo: "video",
+        mediaSrc: "./VID-20261127-WA0000.mp4"
+      },
+      {
+        id: "local-2",
+        nombre: "TezoExpress Envíos y Punto de Venta",
+        giro: "Paquetería en Moto y Software POS",
+        ubicacion: "Ruta Tezoyuca - Texcoco",
+        whatsapp: "8441464515",
+        estado: "abierto",
+        descripcion: "Mandados locales en motocicleta y sistema punto de venta web para tiendas de abarrotes y comercios.",
+        mediaTipo: "video",
+        mediaSrc: "./logo.mp4"
+      }
+    ];
+
+    let mediaTemporalBase64 = "";
+    let mediaTemporalTipo = "";
+
+    function obtenerConfig() {
+      try {
+        const guardado = JSON.parse(localStorage.getItem(CLAVE_CONFIG));
+        return { ...CONFIG_DEFAULT, ...(guardado || {}) };
+      } catch (e) {
+        return { ...CONFIG_DEFAULT };
+      }
+    }
+
+    function aplicarConfigEnPantalla() {
+      const cfg = obtenerConfig();
+      const videoFondo = document.getElementById("video-fondo-tianguis");
+      const videoLogo = document.getElementById("video-logo-dya");
+      const fallbackLogo = document.getElementById("fallback-logo-dya");
+      const estadoBg = document.getElementById("estado-video-fondo");
+      const btnWa = document.getElementById("btn-whatsapp-principal");
+      const btnPos = document.getElementById("btn-pos-externo");
+
+      if (videoFondo && videoFondo.getAttribute("src") !== cfg.videoFondoUrl) {
+        videoFondo.src = cfg.videoFondoUrl;
+        videoFondo.load();
+      }
+
+      videoFondo.onerror = () => {
+        videoFondo.style.display = "none";
+        if (estadoBg) estadoBg.textContent = "Fondo animado activo";
+      };
+      videoFondo.onloadeddata = () => {
+        videoFondo.style.display = "block";
+        if (estadoBg) estadoBg.textContent = "Fondo MP4 activo";
+      };
+
+      if (videoLogo) {
+        if (videoLogo.getAttribute("src") !== cfg.videoLogoUrl) {
+          videoLogo.src = cfg.videoLogoUrl;
+          videoLogo.load();
+        }
+        videoLogo.onerror = () => {
+          videoLogo.classList.add("hidden");
+          if (fallbackLogo) fallbackLogo.classList.remove("hidden");
+        };
+        videoLogo.onloadeddata = () => {
+          videoLogo.classList.remove("hidden");
+          if (fallbackLogo) fallbackLogo.classList.add("hidden");
+        };
+      }
+
+      if (btnWa) {
+        const limpio = (cfg.whatsapp || "8441464515").replace(/\D/g, "");
+        btnWa.href = `https://wa.me/52${limpio}?text=Hola%20Alejandro%2C%20vengo%20de%20Tianguis%20web%20tezo-Express`;
+      }
+
+      if (btnPos && cfg.urlPos) {
+        btnPos.href = cfg.urlPos;
+      }
+    }
+
+    function obtenerComercios() {
+      try {
+        const lista = JSON.parse(localStorage.getItem(CLAVE_COMERCIOS));
+        if (Array.isArray(lista) && lista.length > 0) return lista;
+      } catch (e) {}
+      localStorage.setItem(CLAVE_COMERCIOS, JSON.stringify(COMERCIOS_INICIALES));
+      return [...COMERCIOS_INICIALES];
+    }
+
+    function escaparHTML(texto) {
+      return String(texto || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderizarComercios() {
+      const contenedor = document.getElementById("grid-comercios-barrio");
+      const textoBusqueda = (document.getElementById("buscador-comercios")?.value || "").toLowerCase().trim();
+      const filtroEstado = document.getElementById("filtro-estado-comercio")?.value || "todos";
+      const comercios = obtenerComercios();
+
+      const filtrados = comercios.filter((item) => {
+        const coincideTexto =
+          !textoBusqueda ||
+          item.nombre.toLowerCase().includes(textoBusqueda) ||
+          item.giro.toLowerCase().includes(textoBusqueda) ||
+          item.ubicacion.toLowerCase().includes(textoBusqueda) ||
+          item.descripcion.toLowerCase().includes(textoBusqueda);
+        const coincideEstado = filtroEstado === "todos" || item.estado === filtroEstado;
+        return coincideTexto && coincideEstado;
+      });
+
+      if (filtrados.length === 0) {
+        contenedor.innerHTML = `
+          <div class="md:col-span-2 lg:col-span-3 glass-forest rounded-2xl p-6 text-center text-xs text-emerald-100/80">
+            No se encontraron comercios con ese filtro. Puedes registrar uno nuevo en el formulario de abajo.
+          </div>
+        `;
+        return;
+      }
+
+      contenedor.innerHTML = filtrados
+        .map((c) => {
+          const esAbierto = c.estado === "abierto";
+          const telLimpio = (c.whatsapp || "8441464515").replace(/\D/g, "");
+          let bloqueMedia = "";
+
+          if (c.mediaSrc && c.mediaTipo === "video") {
+            bloqueMedia = `
+              <video
+                src="${escaparHTML(c.mediaSrc)}"
+                controls
+                muted
+                loop
+                playsinline
+                class="w-full h-44 object-cover bg-emerald-950"
+              ></video>
+            `;
+          } else if (c.mediaSrc && c.mediaTipo === "image") {
+            bloqueMedia = `
+              <img
+                src="${escaparHTML(c.mediaSrc)}"
+                alt="${escaparHTML(c.nombre)}"
+                class="w-full h-44 object-cover bg-emerald-950"
+              />
+            `;
+          } else {
+            bloqueMedia = `
+              <div class="w-full h-44 flex flex-col items-center justify-center bg-gradient-to-br from-emerald-900/70 to-teal-950/80 text-center p-4">
+                <span class="text-2xl mb-1">🏪</span>
+                <span class="text-xs font-bold text-emerald-100">${escaparHTML(c.nombre)}</span>
+              </div>
+            `;
+          }
+
+          return `
+            <article class="glass-forest rounded-2xl overflow-hidden flex flex-col justify-between">
+              <div>
+                <div class="relative">
+                  ${bloqueMedia}
+                  <button
+                    type="button"
+                    onclick="alternarEstadoComercio('${escaparHTML(c.id)}')"
+                    title="Tocar para cambiar Abierto/Cerrado"
+                    class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full text-[11px] font-bold backdrop-blur-md ${
+                      esAbierto ? "badge-abierto" : "badge-cerrado"
+                    }"
+                  >
+                    ${esAbierto ? "🟢 Abierto" : "🔴 Cerrado"}
+                  </button>
+                </div>
+                <div class="p-4 space-y-2">
+                  <div>
+                    <span class="text-[11px] font-semibold text-amber-300">${escaparHTML(c.giro)}</span>
+                    <h3 class="text-base font-extrabold text-white leading-snug">${escaparHTML(c.nombre)}</h3>
+                  </div>
+                  <p class="text-xs text-emerald-100/85 leading-relaxed">${escaparHTML(c.descripcion)}</p>
+                  <p class="text-[11px] text-emerald-200/80">📍 ${escaparHTML(c.ubicacion)}</p>
+                </div>
+              </div>
+              <div class="px-4 pb-4 pt-1 flex items-center gap-2">
+                <a
+                  href="https://wa.me/52${telLimpio}?text=Hola%2C%20vi%20tu%20local%20${encodeURIComponent(
+            c.nombre
+          )}%20en%20Tianguis%20web%20tezo-Express"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex-1 text-center py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition"
+                >
+                  📲 Contactar
+                </a>
+                <button
+                  type="button"
+                  onclick="eliminarComercio('${escaparHTML(c.id)}')"
+                  title="Eliminar local"
+                  class="py-2 px-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/30 text-xs font-bold transition"
+                >
+                  🗑️
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function previsualizarMediaLocal(event) {
+      const archivo = event.target.files && event.target.files[0];
+      const preview = document.getElementById("contenedor-preview-media");
+      if (!archivo) return;
+
+      const esVideo = archivo.type === "video/mp4" || archivo.name.toLowerCase().endsWith(".mp4");
+      const esImagen = archivo.type.startsWith("image/");
+
+      if (!esVideo && !esImagen) {
+        alert("Selecciona una imagen válida o un archivo de video .MP4.");
+        event.target.value = "";
+        return;
+      }
+
+      const lector = new FileReader();
+      lector.onload = function (e) {
+        mediaTemporalBase64 = e.target.result;
+        mediaTemporalTipo = esVideo ? "video" : "image";
+        if (esVideo) {
+          preview.innerHTML = `<video src="${mediaTemporalBase64}" controls muted loop playsinline class="w-full h-full object-cover rounded-xl"></video>`;
+        } else {
+          preview.innerHTML = `<img src="${mediaTemporalBase64}" alt="Vista previa" class="w-full h-full object-cover rounded-xl" />`;
+        }
+      };
+      lector.readAsDataURL(archivo);
+    }
+
+    function previsualizarRutaManual() {
+      if (mediaTemporalBase64) return;
+      const ruta = (document.getElementById("comercio-ruta-media")?.value || "").trim();
+      const preview = document.getElementById("contenedor-preview-media");
+      if (!ruta) {
+        preview.innerHTML = `<span class="text-xs text-emerald-200/65">Selecciona una foto o un archivo .MP4 para previsualizarlo aquí</span>`;
+        return;
+      }
+      const esVideo = ruta.toLowerCase().endsWith(".mp4");
+      if (esVideo) {
+        preview.innerHTML = `<video src="${escaparHTML(ruta)}" controls muted loop playsinline class="w-full h-full object-cover rounded-xl"></video>`;
+      } else {
+        preview.innerHTML = `<img src="${escaparHTML(ruta)}" alt="Vista previa" class="w-full h-full object-cover rounded-xl" />`;
+      }
+    }
+
+    function guardarComercioBarrio(event) {
+      event.preventDefault();
+      const nombre = document.getElementById("comercio-nombre").value.trim();
+      const giro = document.getElementById("comercio-giro").value.trim();
+      const ubicacion = document.getElementById("comercio-ubicacion").value.trim();
+      const whatsapp = document.getElementById("comercio-whatsapp").value.trim() || "8441464515";
+      const estado = document.getElementById("comercio-estado").value;
+      const descripcion = document.getElementById("comercio-descripcion").value.trim();
+      const rutaManual = document.getElementById("comercio-ruta-media").value.trim();
+
+      let mediaSrc = "";
+      let mediaTipo = "";
+
+      if (mediaTemporalBase64) {
+        mediaSrc = mediaTemporalBase64;
+        mediaTipo = mediaTemporalTipo;
+      } else if (rutaManual) {
+        mediaSrc = rutaManual;
+        mediaTipo = rutaManual.toLowerCase().endsWith(".mp4") ? "video" : "image";
+      }
+
+      const nuevo = {
+        id: "local-" + Date.now(),
+        nombre,
+        giro,
+        ubicacion,
+        whatsapp,
+        estado,
+        descripcion,
+        mediaSrc,
+        mediaTipo
+      };
+
+      const lista = obtenerComercios();
+      lista.unshift(nuevo);
+
+      try {
+        localStorage.setItem(CLAVE_COMERCIOS, JSON.stringify(lista));
+      } catch (err) {
+        alert(
+          "El archivo MP4 seleccionado es muy pesado para la memoria rápida del navegador. Para videos largos, súbelo a tu carpeta y escribe su ruta relativa (ej. ./mi-local.mp4)."
+        );
+        return;
+      }
+
+      limpiarFormularioComercio();
+      renderizarComercios();
+      document.getElementById("directorio-barrio").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function limpiarFormularioComercio() {
+      document.getElementById("form-comercio-barrio").reset();
+      mediaTemporalBase64 = "";
+      mediaTemporalTipo = "";
+      document.getElementById("contenedor-preview-media").innerHTML =
+        `<span class="text-xs text-emerald-200/65">Selecciona una foto o un archivo .MP4 para previsualizarlo aquí</span>`;
+    }
+
+    function alternarEstadoComercio(id) {
+      const lista = obtenerComercios().map((c) => {
+        if (c.id === id) {
+          return { ...c, estado: c.estado === "abierto" ? "cerrado" : "abierto" };
+        }
+        return c;
+      });
+      localStorage.setItem(CLAVE_COMERCIOS, JSON.stringify(lista));
+      renderizarComercios();
+    }
+
+    function eliminarComercio(id) {
+      const lista = obtenerComercios().filter((c) => c.id !== id);
+      localStorage.setItem(CLAVE_COMERCIOS, JSON.stringify(lista));
+      renderizarComercios();
+    }
+
+    function abrirModalAdmin() {
+      const modal = document.getElementById("modal-admin-dya");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.getElementById("admin-paso-pin").classList.remove("hidden");
+      document.getElementById("admin-panel-controles").classList.add("hidden");
+      document.getElementById("error-pin-admin").classList.add("hidden");
+      document.getElementById("input-pin-admin").value = "";
+    }
+
+    function cerrarModalAdmin() {
+      const modal = document.getElementById("modal-admin-dya");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function verificarPinAdmin() {
+      const pin = document.getElementById("input-pin-admin").value.trim();
+      if (pin === "1202") {
+        const cfg = obtenerConfig();
+        document.getElementById("admin-video-fondo").value = cfg.videoFondoUrl;
+        document.getElementById("admin-video-logo").value = cfg.videoLogoUrl;
+        document.getElementById("admin-url-pos").value = cfg.urlPos;
+        document.getElementById("admin-whatsapp").value = cfg.whatsapp;
+        document.getElementById("admin-paso-pin").classList.add("hidden");
+        document.getElementById("admin-panel-controles").classList.remove("hidden");
+      } else {
+        document.getElementById("error-pin-admin").classList.remove("hidden");
+      }
+    }
+
+    function guardarConfigAdmin() {
+      const nueva = {
+        videoFondoUrl: document.getElementById("admin-video-fondo").value.trim() || CONFIG_DEFAULT.videoFondoUrl,
+        videoLogoUrl: document.getElementById("admin-video-logo").value.trim() || CONFIG_DEFAULT.videoLogoUrl,
+        urlPos: document.getElementById("admin-url-pos").value.trim() || CONFIG_DEFAULT.urlPos,
+        whatsapp: document.getElementById("admin-whatsapp").value.trim() || CONFIG_DEFAULT.whatsapp
+      };
+      localStorage.setItem(CLAVE_CONFIG, JSON.stringify(nueva));
+      aplicarConfigEnPantalla();
+      cerrarModalAdmin();
+    }
+
+    function restaurarConfigDefault() {
+      localStorage.setItem(CLAVE_CONFIG, JSON.stringify(CONFIG_DEFAULT));
+      aplicarConfigEnPantalla();
+      cerrarModalAdmin();
+    }
+
+    function iniciarCanvasFondoRespaldo() {
+      const canvas = document.getElementById("canvas-respaldo-comercio");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      let w = (canvas.width = window.innerWidth);
+      let h = (canvas.height = window.innerHeight);
+
+      window.addEventListener("resize", () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+
+      const nodos = Array.from({ length: 28 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.55,
+        vy: (Math.random() - 0.5) * 0.55,
+        r: 2 + Math.random() * 3.5
+      }));
+
+      function animar() {
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, "#061b13");
+        grad.addColorStop(0.5, "#0b2e21");
+        grad.addColorStop(1, "#071f17");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        for (let i = 0; i < nodos.length; i++) {
+          const a = nodos[i];
+          a.x += a.vx;
+          a.y += a.vy;
+          if (a.x < 0 || a.x > w) a.vx *= -1;
+          if (a.y < 0 || a.y > h) a.vy *= -1;
+
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(52, 211, 153, 0.35)";
+          ctx.fill();
+
+          for (let j = i + 1; j < nodos.length; j++) {
+            const b = nodos[j];
+            const dist = Math.hypot(a.x - b.x, a.y - b.y);
+            if (dist < 150) {
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.strokeStyle = `rgba(251, 191, 36, ${0.14 * (1 - dist / 150)})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(animar);
+      }
+      animar();
+    }
+
+    function iniciarEscena3D() {
+      const canvas = document.getElementById("escena-3d-tianguis");
+      if (!canvas || typeof THREE === "undefined") return;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
+      camera.position.set(0, 1.4, 5.2);
+
+      const luzAmb = new THREE.AmbientLight(0xa7f3d0, 1.1);
+      scene.add(luzAmb);
+
+      const luzDir = new THREE.DirectionalLight(0xfde68a, 1.4);
+      luzDir.position.set(3, 5, 4);
+      scene.add(luzDir);
+
+      const grupo = new THREE.Group();
+      scene.add(grupo);
+
+      const grid = new THREE.GridHelper(6, 12, 0x34d399, 0x065f46);
+      grid.position.y = -1.15;
+      grupo.add(grid);
+
+      const colores = [0x10b981, 0xf59e0b, 0x14b8a6, 0x34d399];
+      const modulos = [];
+
+      colores.forEach((col, idx) => {
+        const geo = new THREE.BoxGeometry(0.95, 0.95, 0.95);
+        const mat = new THREE.MeshStandardMaterial({
+          color: col,
+          roughness: 0.35,
+          metalness: 0.25
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        const ang = (idx / colores.length) * Math.PI * 2;
+        mesh.position.set(Math.cos(ang) * 1.55, 0, Math.sin(ang) * 1.55);
+        grupo.add(mesh);
+        modulos.push(mesh);
+      });
+
+      const centroGeo = new THREE.OctahedronGeometry(0.68, 0);
+      const centroMat = new THREE.MeshStandardMaterial({
+        color: 0xfbbf24,
+        roughness: 0.25,
+        metalness: 0.5
+      });
+      const centro = new THREE.Mesh(centroGeo, centroMat);
+      centro.position.y = 0.25;
+      grupo.add(centro);
+
+      let arrastrando = false;
+      let prevX = 0;
+
+      canvas.addEventListener("pointerdown", (e) => {
+        arrastrando = true;
+        prevX = e.clientX;
+      });
+      window.addEventListener("pointerup", () => {
+        arrastrando = false;
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!arrastrando) return;
+        const delta = e.clientX - prevX;
+        prevX = e.clientX;
+        grupo.rotation.y += delta * 0.01;
+      });
+
+      function ajustarTamano() {
+        const w = canvas.clientWidth || 320;
+        const h = canvas.clientHeight || 224;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      }
+      ajustarTamano();
+      window.addEventListener("resize", ajustarTamano);
+
+      function render() {
+        if (!arrastrando) grupo.rotation.y += 0.006;
+        centro.rotation.y -= 0.015;
+        modulos.forEach((m, i) => {
+          m.rotation.x += 0.008;
+          m.position.y = Math.sin(Date.now() * 0.002 + i) * 0.14;
+        });
+        renderer.render(scene, camera);
+        requestAnimationFrame(render);
+      }
+      render();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      iniciarCanvasFondoRespaldo();
+      aplicarConfigEnPantalla();
+      renderizarComercios();
+      iniciarEscena3D();
+    });
+  </script>
+</body>
+</html>
