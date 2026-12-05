@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cargando estudio…</title>
+  <meta name="description" content="Estudio de marca, diseño digital, experiencias 3D y estrategia en redes sociales." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Syne:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070709;
+      --bg-elev: #101116;
+      --surface: #15171 f;
+      --ink: #f3f0e8;
+      --muted: #9b9890;
+      --accent: #d4ff3f;
+      --accent-ink: #070709;
+      --border: rgba(243, 240, 232, 0.14);
+      --border-strong: rgba(243, 240, 232, 0.34);
+      --ticket-bg: #f3f0e8;
+      --ticket-ink: #0c0d10;
+      --radius: 18px;
+      --font-display: 'Syne', sans-serif;
+      --font-sans: 'Space Grotesk', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--bg); color: var(--ink); font-family: var(--font-sans); }
+    body { overflow-x: hidden; background: var(--bg); color: var(--ink); line-height: 1.55; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.72;
+    }
+
+    .gate {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle at 50% 40%, #151722 0%, #070709 75%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      text-align: center;
+      transition: opacity 0.65s ease, visibility 0.65s ease;
+    }
+    .gate.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .gate-logo-video {
+      width: 116px;
+      height: 116px;
+      border-radius: 22px;
+      object-fit: cover;
+      border: 1px solid var(--border-strong);
+      margin-bottom: 1.4rem;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+    }
+    .gate-letters {
+      font-family: var(--font-display);
+      font-size: clamp(1.9rem, 6vw, 4.6rem);
+      font-weight: 800;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    .gate-sub {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--muted);
+      max-width: 520px;
+      margin-bottom: 2.2rem;
+    }
+    .gate-actions { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.9rem 1.55rem;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: transform 0.22s ease, background 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+    .btn-outline { border: 1px solid var(--border-strong); color: var(--ink); }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-dark { background: var(--ticket-ink); color: var(--ticket-bg); font-weight: 600; }
+
+    .topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.15rem clamp(1.2rem, 4vw, 3.2rem);
+      background: linear-gradient(to bottom, rgba(7,7,9,0.92), rgba(7,7,9,0.25), transparent);
+      backdrop-filter: blur(8px);
+    }
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .brand-video-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid var(--border-strong);
+      display: block;
+    }
+    .topbar-right { display: flex; align-items: center; gap: 0.75rem; }
+    .pill-btn {
+      padding: 0.52rem 1rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      background: rgba(16,17,22,0.72);
+    }
+    .pill-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .menú-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(7, 7, 9, 0.97);
+      backdrop-filter: blur(14px);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding: 1.5rem clamp(1.2rem, 5vw, 4rem);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .menu-overlay.is-open { opacity: 1; visibility: visible; }
+    .menu-head { display: flex; justify-content: space-between; align-items: center; }
+    .menú-list {
+      list-style: none;
+      display: grid;
+      align-content: center;
+      gap: 0.45rem;
+      margin: 1.5rem 0;
+    }
+    .menu-link {
+      display: flex;
+      align-items: baseline;
+      gap: 1.2rem;
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 4.2vw, 3.3rem);
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.35rem 0;
+      border-bottom: 1px solid rgba(243,240,232,0.06);
+      transition: color 0.2s ease, padding-left 0.25s ease;
+    }
+    .menu-link span.núm { font-family: var(--font-mono); font-size: 0.85rem; color: var(--accent); }
+    .menu-link:hover { color: var(--accent); padding-left: 0.9rem; }
+    .menu-foot {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+    }
+
+    main { position: relative; z-index: 10; }
+    section {
+      padding: clamp(4.5rem, 9vw, 7.5rem) clamp(1.2rem, 5vw, 4rem);
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    h1, h2, h3 { font-family: var(--font-display); line-height: 1.05; }
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-top: 6 rem;
+    }
+    .hero h1 {
+      font-size: clamp(2.4rem, 6.8vw, 5.7rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.4rem;
+    }
+    .hero h1 em { font-style: italic; color: var(--accent); font-weight: 600; }
+    .hero-desc {
+      font-size: clamp(1.05rem, 2vw, 1.35rem);
+      color: var(--muted);
+      max-width: 720px;
+      margin-bottom: 2.2rem;
+    }
+    .hero-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      margin-bottom: 3 rem;
+    }
+    .scroll-cue {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 2rem; }
+    .filter-btn {
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+    }
+    .filter-button.is-active, .filter-btn:hover { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .portfolio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 1.4rem;
+    }
+    .work-card {
+      background: rgba(16, 17, 22, 0.86);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.6rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 250px;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .work-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+    .work-tag { font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent); text-transform: uppercase; }
+    .work-card h3 { font-size: 1.45rem; margin: 0.65rem 0; }
+    .work-card p { font-size: 0.94rem; color: var(--muted); }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+    .section-head h2 { font-size: clamp(2rem, 4.5vw, 3.6rem); }
+    .currency-switch {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 0.25rem;
+      background: var(--bg-elev);
+    }
+    .currency-switch button {
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+    .currency-switch button.is-active { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+
+    .chapter-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 1rem 0;
+      margin: 2.2rem 0 1.4rem;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .tickets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.6rem;
+    }
+    .ticket {
+      position: relative;
+      background: var(--ticket-bg);
+      color: var(--ticket-ink);
+      border-radius: 20px;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45);
+      transition: transform 0.28s ease;
+    }
+    .ticket:hover { transform: translateY(-6px); }
+    .ticket.is-featured {
+      background: linear-gradient(155deg, #f5f3eb 0%, #e4f89a 100%);
+      outline: 2px solid var(--accent);
+    }
+    .ticket-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding-bottom: 1rem;
+      border-bottom: 1px dashed rgba(12, 13, 16, 0.25);
+    }
+    .badge-star {
+      background: var(--ticket-ink);
+      color: var(--accent);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .ticket h3 { font-size: 1.9rem; margin: 1.1rem 0 0.35rem; text-transform: uppercase; }
+    .ticket-sub { font-family: var(--font-mono); font-size: 0.75rem; color: #474a54; text-transform: uppercase; margin-bottom: 1.1rem; }
+    .ticket-block-title {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      margin-top: 1rem;
+      margin-bottom: 0.4rem;
+      color: #2f323b;
+    }
+    .ticket ul { list-style: none; display: grid; gap: 0.35rem; font-size: 0.94rem; }
+    .ticket ul li::before { content: "→ "; font-family: var(--font-mono); font-weight: 700; }
+    .ticket-focus { font-size: 0.94rem; color: #2d3038; }
+    .ticket-price-box {
+      margin: 1.6rem 0 1.2rem;
+      padding-top: 1rem;
+      border-top: 1px dashed rgba(12, 13, 16, 0.25);
+    }
+    .price-old {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      text-decoration: line-through;
+      color: #6c707d;
+      margin-right: 0.6rem;
+    }
+    .price-note {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: #474a54;
+      margin-right: 0.6rem;
+    }
+    .price-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      background: #0c0d10;
+      color: #d4ff3f;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+    }
+    .price-now {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin-top: 0.25rem;
+    }
+    .ticket-foot {
+      margin-top: 1rem;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: #5c606d;
+      text-transform: uppercase;
+    }
+
+    .social-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2.2rem;
+    }
+    .social-card {
+      background: rgba(16, 17, 22, 0.88);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.8rem;
+    }
+    .social-card h3 { font-size: 1.4rem; margin-bottom: 0.6rem; }
+    .social-card p { color: var(--muted); font-size: 0.95rem; margin-bottom: 1.2rem; }
+    .social-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .ig-embed-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.4rem;
+      margin-top: 1.5rem;
+    }
+    .ig-slot {
+      background: var(--bg-elev);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 1.2rem;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .chat-box {
+      background: rgba(16, 17, 22, 0.92);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      max-width: 860px;
+    }
+    .chathead {
+      padding: 1 rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+    .agent-head-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .agent-avatar-video {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--accent);
+      flex-shrink: 0;
+      display: block;
+    }
+    .chat-log {
+      padding: 1.5rem;
+      min-height: 230px;
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+    .msg {
+      max-width: 82%;
+      padding: 0.85rem 1.1rem;
+      border-radius: 14px;
+      font-size: 0.94rem;
+    }
+    .msg.bot { background: var(--surface); border: 1px solid var(--border); align-self: flex-start; }
+    .msg.user { background: var(--accent); color: var(--accent-ink); align-self: flex-end; font-weight: 500; }
+    .chat-quick {
+      padding: 0 1.5rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .chat-form {
+      display: flex;
+      border-top: 1px solid var(--border);
+    }
+    .chat-form input {
+      flex: 1;
+      padding: 1rem 1.3rem;
+      background: transparent;
+      border: none;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .chat-form button {
+      padding: 0 1.5rem;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+    }
+
+    .contact-wrap {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2.2rem;
+      background: rgba(16, 17, 22, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: clamp(1.6rem, 4vw, 3rem);
+    }
+    .form-grid { display: grid; gap: 1rem; }
+    .field label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
+    .form-status { font-family: var(--font-mono); font-size: 0.82rem; color: var(--accent); min-height: 1.2rem; }
+
+    .world-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.2rem;
+      margin-top: 2rem;
+    }
+    .world-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      background: rgba(16, 17, 22, 0.8);
+    }
+    .world-box h3 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+    .world-box p { font-size: 0.92rem; color: var(--muted); }
+
+    footer {
+      position: relative;
+      z-index: 10;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 3rem clamp(1.2rem, 5vw, 4rem) 4rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 1.2rem; }
+    .footer-links a:hover { color: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <!-- 1. ENTRADA INMERSIVA CON video-logo.mp4 -->
+  <div id="gate" class="gate" role="dialog" aria-label="Bienvenida al estudio">
+    <video id="gate-logo-video" class="gate-logo-video" autoplay muted loop playsinline></video>
+    <div class="gate-letters" data-brand-spaced>T . U . M . A . R . C . A</div>
+    <p class="gate-sub">Abriendo el sitio completo y sus efectos 3D interactivos. Elige cómo quieres vivir la experiencia.</p>
+    <div class="gate-actions">
+      <button id="enter-audio" class="btn btn-primary">Entrar con sonido</button>
+      <button id="enter-silent" class="btn btn-outline">Entrar sin audio</button>
+    </div>
+  </div>
+
+  <!-- 2. LIENZO 3D -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- 3. BARRA SUPERIOR CON video-logo.mp4 -->
+  <header class="topbar">
+    <a href="#/" class="brand-mark">
+      <video id="nav-logo-video" class="brand-video-logo" autoplay muted loop playsinline></video>
+      <span data-brand>TU MARCA®</span>
+    </a>
+    <div class="topbar-right">
+      <button id="sound-toggle" class="pill-btn" type="button">Sonido: OFF</button>
+      <button id="menu-open" class="pill-btn" type="button">Menú [07]</button>
+    </div>
+  </header>
+
+  <!-- 4. MENÚ COMPLETO (TODAS LAS CATEGORÍAS) -->
+  <nav id="menu-overlay" class="menu-overlay" aria-label="Navegación principal">
+    <div class="menu-head">
+      <span class="brand-mark" data-brand>TU MARCA®</span>
+      <button id="menu-close" class="pill-btn" type="button">Cerrar ×</button>
+    </div>
+    <ul class="menu-list">
+      <li><a class="menu-link" href="#/"><span class="num">01</span>Inicio</a></li>
+      <li><a class="menu-link" href="#/portafolio"><span class="num">02</span>PORTAFOLIO</a></li>
+      <li><a class="menu-link" href="#/paquetes"><span class="num">03</span>Paquetes</a></li>
+      <li><a class="menu-link" href="#/redes-sociales"><span class="num">04</span>Redes sociales</a></li>
+      <li><a class="menu-link" href="#/asistente"><span class="num">05</span><span data-assistant-nav>Habla con DALIA</span></a></li>
+      <li><a class="menu-link" href="#/contact/"><span class="num">06</span>Contacto</a></li>
+      <li><a class="menu-link" href="#/mundo"><span class="num">07</span><span data-world-nav>Mundo TU MARCA</span></a></li>
+    </ul>
+    <div class="menu-foot">
+      <div>
+        <a data-email-link href="mailto:tu@correo.com">tu@correo.com</a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a></a> ·
+        <a data-whatsapp-link href="#" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+      <div style="display:flex;gap:1rem;">
+        <a data-ig-link href="#" target="_blank" rel="noopener">Instagram ↗</a>
+        <a data-fb-link href="#" target="_blank" rel="noopener">Facebook ↗</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- 01 INICIO -->
+    <section id="inició" class="hero" data-route="/">
+      <div class="eyebrow">
+        <span>01 / DIGITAL EXPERIENCES · <span data-brand>TU MARCA®</span></span>
+        <span data-cities>Estado de México · Remoto Internacional</span>
+      </div>
+      <h1>Ideas inesperadas e imágenes impactantes para que tu marca <em>destaque entre el ruido.</em></h1>
+      <p class="hero-desc" data-tagline>Un estudio de marca, diseño digital, experiencias 3D y contenido social con precios accesibles al 50%, pensado para convertir visitas en clientes reales.</p>
+      <div class="hero-bar">
+        <a href="#/paquetes" class="btn btn-primary">Ver paquetes 50% OFF ↗</a>
+        <a href="#/contact/" class="btn btn-outline">Agenda tu e-coffee gratuito</a>
+        <a data-ig-link href="#" target="_blank" rel="noopener" class="btn btn-outline">Instagram</a>
+        <a data-fb-link href="#" target="_blank" rel="noopener" class="btn btn-outline">Facebook</a>
+      </div>
+      <div class="scroll-cue">Scroll para descubrir ↓</div>
+    </section>
+
+    <!-- 02 PORTAFOLIO -->
+    <section id="portafolio" data-route="/portafolio">
+      <div class="eyebrow">
+        <span>02 / PORTAFOLIO</span>
+        <span>Casos seleccionados</span>
+      </div>
+      <div class="section-head">
+        <h2>Proyectos que merecen existir</h2>
+      </div>
+      <div class="filter-bar" id="portfolio-filters">
+        <button class="filter-btn is-active" data-filter="all">Todos</button>
+        <button class="filter-btn" data-filter="3D & Web">3D & Web</button>
+        <button class="filter-btn" data-filter="Branding">Branding</button>
+        <button class="filter-btn" data-filter="E-commerce">E-commerce</button>
+        <button class="filter-btn" data-filter="Social">Social</button>
+      </div>
+      <div class="portfolio-grid" id="portfolio-grid"></div>
+    </section>
+
+    <!-- 03 PAQUETES (THE COLLECTION) -->
+    <section id="paquetes" data-route="/paquetes">
+      <div class="eyebrow">
+        <span>01 — 04 / THE COLLECTION</span>
+        <span>Precios accesibles (-50% aplicado)</span>
+      </div>
+      <div class="section-head">
+        <div>
+          <h2>Paquetes Web & Experiencias 3D</h2>
+          <p style="color:var(--muted);margin-top:0.5rem;">Todas las experiencias con dirección visual inmersiva a precios accesibles.</p>
+        </div>
+        <div class="currency-switch" role="group" aria-label="Selector de moneda">
+          <button id="curr-usd" class="is-active" type="button">USD</button>
+          <button id="curr-mxn" type="button">MXN</button>
+        </div>
+      </div>
+
+      <div class="chapter-banner">
+        <span>THE COLLECTION · CAPÍTULO 01 — DOS EXPERIENCIAS</span>
+        <span>01 — 02 / PAQUETES · DESPLÁZATE PARA IMPRIMIR LOS TICKETS ↘</span>
+      </div>
+      <div class="tickets-grid" id="chapter-1"></div>
+
+      <div class="chapter-banner">
+        <span>THE COLLECTION · CAPÍTULO 02 — DOS EXPERIENCIAS</span>
+        <span>03 — 04 / PAQUETES · ESCALA Y COMERCIO ↖</span>
+      </div>
+      <div class="tickets-grid" id="chapter-2"></div>
+
+      <div style="margin-top:2.4rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;padding:1.8rem;border:1px solid var(--border);border-radius:var(--radius);background:rgba(16,17,22,0.85);">
+        <div>
+          <strong style="font-family:var(--font-display);font-size:1.5rem;">Tu siguiente idea merece existir.</strong>
+          <p style="color:var(--muted);font-size:0.95rem;">¿Buscas presencia constante en Facebook e Instagram? Explora los planes sociales.</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.8rem;">
+          <a href="#/contact/" class="btn btn-primary">Iniciar mi proyecto ↗</a>
+          <a href="#/redes-sociales" class="btn btn-outline">Ver paquetes de redes sociales ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 REDES SOCIALES -->
+    <section id="redes-sociales" data-route="/redes-sociales">
+      <div class="eyebrow">
+        <span>04 / REDES SOCIALES</span>
+        <span>Interacción real con Facebook e Instagram</span>
+      </div>
+      <div class="section-head">
+        <h2>Comunidad, contenido y feed en vivo</h2>
+      </div>
+
+      <div class="social-grid">
+        <div class="social-card">
+          <h3>Conecta en Instagram</h3>
+          <p>Explora paneles, carruseles 3D y procesos creativos diarios directamente desde nuestra cuenta oficial.</p>
+          <div class="social-actions">
+            <a data-ig-link href="#" target="_blank" rel="noopener" class="btn btn-primary">Seguir en Instagram ↗</a>
+            <button id="copy-ig" class="btn btn-outline" type="button">Copiar usuario</button>
+          </div>
+        </div>
+
+        <div class="social-card">
+          <h3>Interactúa en Facebook</h3>
+          <p>Comparte nuestro estudio con tu equipo o escríbenos por mensaje directo desde Facebook.</p>
+          <div class="social-actions">
+            <a data-fb-link href="#" target="_blank" rel="noopener" class="btn btn-primary">Ir a Facebook ↗</a>
+            <a id="fb-share-btn" href="#" target="_blank" rel="noopener" class="btn btn-outline">Compartir sitio</a>
+          </div>
+        </div>
+
+        <div class="social-card">
+          <h3>Planes Mensuales de Redes</h3>
+          <p><strong>Social Start:</strong> <span data-price-usd="149"></strong > < span data-price-usd = "149" > 149 USD </span ></span> </span ></span> </span ></span> </span ></span> </span ></span> </span ></span> </span ></span> </span ></span> </span ></span> </span ></span> </span ></span> </span ></span> </span ></span> </span ></span> </span ></span> </span ></span>/mes (8 piezas + copy).<br />
+             <strong>Social Growth:</strong> <span data-price-usd="249">249 USD</span>/mes (14  + Reels).<br />
+             <strong>Social 3D Pro:</strong> <span data-price-usd="399">399 USD</span>/mes (20 piezas + animación 3D).</p>
+          <div class="social-actions">
+            <button class="btn btn-outline" type="button" onclick="select Package('Plan Redes Sociales Accesible')">Cotizar redes ↗</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="eyebrow" style="margin-top:2rem;">
+        <span>Publicaciones destacadas (carga diferida para máxima velocidad 3D)</span>
+      </div>
+      <div class="ig-embed-grid" id="ig-feed-container"></div>
+    </section>
+
+    <!-- 05 HABLA CON DALIA (CON agente-dalia.mp4) -->
+    <section id="asistente" data-route="/asistente">
+      <div class="eyebrow">
+        <span>05 / <span data-assistant-nav>HABLA CON DALIA</span></span>
+        <span>Respuesta inmediata</span>
+      </div>
+      <div class="section-head">
+        <h2 data-assistant-title>Habla con Dalia</h2>
+      </div>
+
+      <div class="chat-box">
+        <div class="chat-head">
+          <div class="agent-head-left">
+            <video id="agent-video" class="agent-avatar-video" autoplay muted loop playsinline></video>
+            <div>
+              <div>● En línea · <strong data-assistant-nav><strong data-assistant-nav><strong data-assistant-nav><strong data-assistant-nav><strong data-assistant-nav><strong data-assistant-nav><strong data-assistant-nav><strong data-assistant-nav><strong data-assistant-nav><strong data-assistant-nav><strong data-assistant-nav><strong data-assistant-nav><strong data-assistant-nav><strong data-assistant-nav><strong data-assistant-nav><strong data-assistant-nav><strong data-assistant-nav><strong data-assistant-nav><strong data-assistant-nav><strong data-assistant-nav><strong data-assistant-nav><strong data-assistant-nav><strong data-assistant-nav><strong data-assistant-nav><strong data-assistant-nav><strong data-assistant-nav><strong data-assistant-nav><strong data-assistant-nav><strong data-assistant-nav><strong data-assistant-nav><strong data-assistant-nav><strong data-assistant-nav>DALIA</strong></div>
+              <div style="font-size:0.72rem;color:var(--muted);">Precios accesibles activos</div>
+            </div>
+          </div>
+          <span data-brand>TU MARCA</span>
+        </div>
+        <div class="chat-log" id="chat-log"></div>
+        <div class="chat-quick">
+          <button class="pill-btn" type="button" data-ask="¿Qué incluye The Essential de 299 USD?">The Essential (299 USD)</button>
+          <button class="pill-btn" type="button" data-ask="¿Cuál es el paquete más recomendado?">Paquete destacado</button>
+          <button class="pill-btn" type="button" data-ask="¿Hacen tiendas online?">The Store</button>
+          <button class="pill-btn" type="button" data-ask="¿Cómo los contacto por Instagram o WhatsApp?">Redes y WhatsApp</button>
+        </div>
+        <form class="chat-form" id="chat-form">
+          <input id="chat-input" type="text" placeholder="Pregunta a Dalia sobre tiempos, precios accesibles o redes sociales…" autocomplete="off" />
+          <button type="submit">Enviar</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 06 CONTACTO (#/contact/) -->
+    <section id="contacto" data-route="/contact/">
+      <div class="eyebrow">
+        <span>06 / CONTACTO</span>
+        <span>Ruta activa: #/contact/</span>
+      </div>
+      <div class="contact-wrap">
+        <div>
+          <h2 style="font-size:clamp(1.9rem,4vw, 3 rem);margin-bottom:1rem;">¿Listo para agendar un e-coffee?</h2>
+          <p style="color:var(--muted);margin-bottom:1.6rem;">Cuéntanos tu idea, elige el paquete con tarifa accesible o solicita una demo gratuita sin compromiso.</p>
+          <div style="display:grid;gap:0.85rem;font-family:var(--font-mono);font-size:0.86rem;">
+            <div>CORREO: <a data-email-link href="mailto:tu@correo.com" style="color: <a data-email-link href="mailto:tu@correo.com" style="color: <a data-email-link href="mailto:tu@correo.com" style="color: <a data-email-link href="mailto:tu@correo.com" style="color: <a data-email-link href="mailto:tu@correo.com" style="color: <a data-email-link href="mailto:tu@correo.com" style="color: <a data-email-link href="mailto:tu@correo.com" style="color: <a data-email-link href="mailto:tu@correo.com" style="color:var(--accent);">tu@correo.com</a></div>
+            <div>TEL / WHATSAPP: <a data-whatsapp-link href="#" target="_blank" rel="noopener" style="color:var(--accent);">+52 55 0000 0000</a></div>
+            <div>INSTAGRAM: <a data-ig-link href="#" target="_blank" rel="noopener">@tu_usuario</a></div>
+            <div>FACEBOOK: <a data-fb-link href="#" target="_blank" rel="noopener">/tu_pagina</a></div>
+          </div>
+        </div>
+
+        <form class="form-grid" id="contact-form">
+          <div class="field">
+            <label for="c-name">Tu nombre o marca</label>
+            <input id="c-name" type="text" required placeholder="Ej. Sofía Méndez / Estudio Norte" />
+          </div>
+          <div class="field">
+            <label for="c-email">Tu correo electrónico</label>
+            <input id="c-email" type="email" required placeholder="nombre@empresa.com" />
+          </div>
+          <div class="field">
+            <label for="c-pkg">Categoría o paquete de interés</label>
+            <select id="c-pkg">
+              <option value="THE ESSENTIAL (299 USD)">01 / 04 THE ESSENTIAL — 299 USD (50% OFF)</option>
+              <option value="THE STATEMENT (349 USD)">02 / 04 THE STATEMENT — 349 USD (50% OFF)</option>
+              <option value="THE ICON (499 USD)">03 / 04 THE ICON — 499 USD (Destacado 50% OFF)</option>
+              <option value="THE STORE (Desde 649 USD)">04 / 04 THE STORE — Desde 649 USD / A medida</option>
+              <option value="Plan Redes Sociales Accesible">Redes Sociales (Facebook & Instagram)</option>
+              <option value="E-coffee / Demo gratuito">Agendar e-coffee / Demo gratuito</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="c-msg">Cuéntanos sobre tu proyecto</label>
+            <textarea id="c-msg" rows="3" required placeholder="Objetivos, fecha estimada y enlaces a tus redes…"></textarea>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.75rem;">
+            <button type="submit" class="btn btn-primary">Enviar por correo ↗</button>
+            <button type="button" id="send-wa" class="btn btn-outline">Enviar por WhatsApp ↗</button>
+          </div>
+          <div class="form-status" id="form-status"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 07 MUNDO [TU MARCA] -->
+    <section id="mundo" data-route="/mundo">
+      <div class="eyebrow">
+        <span>07 / <span data-world-nav>MUNDO TU MARCA</span></span>
+        <span>Manifiesto & Hubs</span>
+      </div>
+      <div class="section-head">
+        <h2>Resumen 2025–2026 y visión creativa</h2>
+      </div>
+      <div class="world-grid">
+        <div class="world-box">
+          <h3>Nuestro enfoque</h3>
+          <p>El 3D, la tipografía editorial y las redes sociales trabajan juntos para que marcas independientes accedan a presencia de alto nivel sin presupuestos prohibitivos.</p>
+        </div>
+        <div class="world-box">
+          <h3>Base operativa</h3>
+          <p data-cities>Estado de México · Remoto Internacional</p>
+        </div>
+        <div class="world-box">
+          <h3>Demo gratuito</h3>
+          <p>Reserva 20 minutos de e-coffee para revisar tu sitio actual o auditar tu cuenta de Instagram y Facebook.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>© <span id="year"></span> <strong data-brand><span id="year"></span> <strong data-brand><span id="year"></span> <strong data-brand><span id="year"></span> <strong data-brand>TU MARCA®</strong> · Experiencias Digitales</div>
+    <div class="footer-links">
+      <a data-email-link href="mailto:tu@correo.com">Correo</a>
+      <a data-whatsapp-link href="#" target="_blank" rel="noopener">WhatsApp</a>
+      <a data-ig-link href="#" target="_blank" rel="noopener">Instagram</a>
+      <a data-fb-link href="#" target="_blank" rel="noopener">Facebook</a>
+      <a href="#/contact/">#/contact/</a>
+    </div>
+  </footer>
+
+  <!-- Three.js CDN para escena 3D -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script>
+    /* =====================================================================
+       CONFIGURACIÓN PARA CLOUDFLARE: TUS DATOS Y TUS ARCHIVOS MP4
+       - Si subes los MP4 en la carpeta "assets/" dentro de Cloudflare Pages:
+         deja "assets/video-logo.mp4" y "assets/agente-dalia.mp4".
+       - Si subes los MP4 a un bucket público de Cloudflare R2:
+         pega aquí la URL completa de cada archivo (ej. https://pub-xxxx.r2.dev/video-logo.mp4).
+       ===================================================================== */
+    const SITE_CONFIG = {
+      brand Name: "logo-DyA",
+      brandSpaced: "tezo-Express",
+      assistant Name: "DALIA",
+      tagline: "Un estudio de marca, diseño digital, animación 3D y estrategia social que crea ideas inesperadas para que tu negocio destaque con precios accesibles.",
+      cities: "Estado de México · Remoto Internacional",
+      email: "contacto@tezo-express.com",
+      phoneDisplay: "+52 55 0000 0000",
+      whatsapp Digits: "525500000000",
+      instagram Handle: "tu_usuario_ig",
+      instagramUrl: "https://www.instagram.com/tu_usuario_ig/",
+      facebookUrl: "https://www.facebook.com/tu_pagina_fb/",
+
+      // Archivos MP4 solicitados:
+      logoVideoUrl: "assets/video-logo.mp4",
+      logoPosterUrl: "",
+      agent Video Url: "assets/agente-dalia.mp4",
+      agent Poster Url: "",
+
+      usd ToN x Rate: 19.7881,
+      igPostUrls: [
+        "https://www.instagram.com/p/C_EXAMPLE_1/",
+        "https://www.instagram.com/p/C_EXAMPLE_2/"
+      ],
+      portfolio Items: [
+        { title: "Aura Botánica 3D", cat: "3D & Web", desc: "Landing inmersiva con visualización de producto en tiempo real." },
+        { title: "Kinetika Identity", cat: "Branding", desc: "Sistema visual modular, tipografía cinética y manual de marca." },
+        { title: "Mercado Brava", cat: "E-commerce", desc: "Tienda online rápida con catálogo filtrable y checkout optimizado." },
+        { title: "Pulso Social Lab", cat: "Social", desc: "Campaña mensual en Reels e historias interactivas en Instagram y Facebook." }
+      ]
+    };
+
+    /* =====================================================================
+       PAQUETES (THE COLLECTION) CON PRECIOS AL 50% / ACCESIBLES
+       ===================================================================== */
+    const PACKAGES = [
+      {
+        chapter: 1,
+        num: "01 / 04",
+        name: "THE ESSENTIAL",
+        sub: "LANDING PAGE · EXPERIENCIA 3D ÚNICA",
+        featured: false,
+        includes: ["Landing page estratégica", "Experiencia 3D única", "Integración con WhatsApp y redes"],
+        focus: "Presentar tu servicio, generar confianza y convertir visitas.",
+        orig mx: 100,
+        new mx: 299,
+        footerLabel: "THE COLLECTION · 01"
+      },
+      {
+        chapter: 1,
+        num: "02 / 04",
+        name: "THE STATEMENT",
+        sub: "WEBSITE 2–3 SECCIONES · INMERSIÓN AVANZADA",
+        featured: false,
+        includes: ["Website de 2 a 3 secciones", "Inmersión avanzada", "Base estratégica para búsquedas con IA"],
+        focus: "Una presencia digital inmersiva pensada para posicionamiento y búsquedas con IA.",
+        orig Usd: 699,
+        newUsd: 349,
+        footerLabel: "THE COLLECTION · 02"
+      },
+      {
+        chapter: 2,
+        num: "03 / 04",
+        name: "THE ICON",
+        sub: "WEBSITE PREMIUM · HASTA 6 SECCIONES",
+        featured: true,
+        includes: ["Website de hasta 6 secciones", "Estrategia digital", "Dirección visual inmersiva", "Estructura lista para crecer"],
+        focus: "Una experiencia premium y una estructura preparada para acompañar el crecimiento.",
+        orig Usd: 999,
+        newUsd: 499,
+        footerLabel: "THE COLLECTION · 03"
+      },
+      {
+        chapter: 2,
+        núm: "04 / 04",
+        name: "THE STORE",
+        sub: "TIENDA ONLINE INMERSIVA · E-COMMERCE",
+        featured: false,
+        includes: ["Tienda online inmersiva", "Catálogo administrable", "Pasarela de pagos", "Estructura operativa para crecer ventas"],
+        focus: "Una tienda online preparada para acompañar el crecimiento de tus ventas.",
+        origUsd: null,
+        newUsd: 649,
+        isCustomBase: true,
+        footerLabel: "THE COLLECTION · 04"
+      }
+    ];
+
+    let activeCurrency = "USD";
+
+    function formatMoney(usd, prefix = "") {
+      if (activeCurrency === "USD") return `${prefix}$${usd} USD`;
+      const mxn = Math.round(usd * SITE_CONFIG.usdToMxnRate).toLocaleString("es-MX");
+      return `${prefix}$${mxn} MXN`;
+    }
+
+    function setup Video Element(id, videoUrl, posterUrl, useObserver = false) {
+      const video = document.getElementById(id);
+      if (!video) return;
+
+      if (!videoUrl) {
+        video.style.display = "none";
+        return;
+      }
+
+      if (posterUrl) video.setAttribute("poster", posterUrl);
+      video.muted = true;
+      video.src = video Url;
+      video.load();
+
+      video.addEventListener("error", () => {
+        video.style.display = "none";
+      });
+
+      const tryPlay = () => {
+        const p = video.play();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      };
+
+      if (useObserver && "IntersectionObserver" in window) {
+        const obs = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) tryPlay();
+            else video.pause();
+          });
+        }, { threshold: 0.25 });
+        obs.observe(video);
+      } else {
+        triPlay();
+      }
+    }
+
+    function applyBrandData() {
+      document.title = `${SITE CONFIG.brand Name}® — Marca, diseño digital 3D y redes sociales`;
+      document.getElementById("year").textContent = new Date().getFullYear();
+
+      document.querySelectorAll("[data-brand]").forEach(el => {
+        el.textContent = el.textContent.includes("®") ? `${SITE CONFIG.brand Name}®` : SITE_CONFIG.brandName;
+      });
+      document.querySelectorAll("[data-brand-spaced]").forEach(el => el.textContent = SITE_CONFIG.brandSpaced);
+      document.querySelectorAll("[data-tagline]").forEach(el => el.textContent = SITE CONFIG.tagline);
+      document.querySelectorAll("[data-cities]").forEach(el => el.textContent = SITE CONFIG.cities);
+      document.querySelectorAll("[data-assistant-nav]").forEach(él => el.textContent = `Habla con ${SET_CONFIG.assistant Name}`);
+      document.querySelectorAll("[data-assistant-title]").forEach(él => el.textContent = `Habla con ${SET_CONFIG.assistant Name}`);
+      document.querySelectorAll("[data-world-nav]").forEach(el => el.textContent = `Mundo ${SET_CONFIG.brand Name}`);
+
+      document.querySelectorAll("[data-email-link]").forEach(el => {
+        el.href = `mailto:${SITE_CONFIG.email}`;
+        if (el.textContent.includes("@")) el.textContent = SITE CONFIG.email;
+      });
+      document.querySelectorAll("[data-whatsapp-link]").forEach(el => {
+        el.href = `https://wa.me/${SITE_CONFIG.whatsappDigits}?text=${encodeURIComponent("Hola " + SET_CONFIG.brand Name + ", me interesa cotizar un proyecto.")}`;
+        if (el.textContent.includes("+52")) el.textContent = SITE CONFIG.phone Display;
+      });
+      document.querySelectorAll("[data-ig-link]").forEach(el => {
+        el.href = SITE CONFIG.instagram Url;
+        if (el.textContent.startsWith("@")) el.textContent = `@${SITE_CONFIG.instagramHandle}`;
+      });
+      document.querySelectorAll("[data-fb-link]").forEach(el => {
+        el.href = SITE CONFIG.facebook Url;
+      });
+
+      const shareUrl = encodeURIComponent(window.location.href);
+      document.getElementById("fb-share-btn").href = `https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`;
+
+      setupVideoElement("gate-logo-video", SITE_CONFIG.logoVideoUrl, SITE_CONFIG.logoPosterUrl, false);
+      setup Video Element("nav-logo-video", SITE_CONFIG.logoVideoUrl, SITE_CONFIG.logoPoster Url, false);
+      setupVideoElement("agent-video", SITE_CONFIG.agentVideoUrl, SITE_CONFIG.agentPosterUrl, true);
+    }
+
+    function renderPortfolio(filter = "all") {
+      const grid = document.getElementById("portfolio-grid");
+      const items = filter === "all"
+        ? SITE_CONFIG.portfolioItems
+        : SITE_CONFIG.portfolioItems.filter(i => i.cat === filter);
+
+      grid.innerHTML = items.map((item, idx) => `
+        <article class="work-card">
+          <div>
+            <span class="work-tag">0${idx + 1} · ${item.cat}</span>
+            <h3>${item.title}</h3>
+            <p>${item.desc}</p>
+          </div>
+          <a href="#/contact/" class="btn btn-outline" style="margin-top:1.2em;align-self:flex-start;" onclick="select Package('THE ICON (499 USD)')">Quiero algo así ↗</a>
+        </article>
+      `).join("");
+    }
+
+    function renderPackages() {
+      const ch1 = document.getElementById("chapter-1");
+      const ch2 = document.getElementById("chapter-2");
+      ch1.innerHTML = "";
+      ch2.innerHTML = "";
+
+      PACKAGES.forEach(pkg => {
+        const card = document.createElement("article");
+        card.className = `ticket ${pkg.featured ? "is-featured" : ""}`;
+        const now Prefix = pkg.isCustomBase ? "Desde " : "";
+        const priceCompare = pkg.origUsd
+          ? `<span class="price-old">Antes ${formatMoney(pkg.origUsd)}</span><span class="price-badge">-50% ACCESIBLE</span>`
+          : `<span class="price-notice">Cotización a medida</span><span class="price-badge">BASE ACCESSIBLE</span>`;
+
+        card.innerHTML = `
+          <div>
+            <div class="ticket-top">
+              <span>${pkg.núm}</span>
+              ${pkg.featured ? '<span class="badge-start">✳ EXPERIENCIA DESTACADA</span>' : `<span>${SITE CONFIG.brand Name}</span>`}
+            </div>
+            <h3>${pkg.name}</h3>
+            <div class="ticket-sub">${pkg.sub}</div>
+            <div class="ticket-block-title">01 / INCLUYE</div>
+            <ul>${pkg.includes.map(x => `<li>${x}</li>`).join("")}</ul>
+            <div class="ticket-block-title">02 / EL ENFOQUE</div>
+            <p class="ticket-focus">${pkg.focus}</p>
+          </div>
+          <div>
+            <div class="ticket-price-box">
+              <div>${priceCompare}</div>
+              <div class="price-now">${formatMoney(pkg.newUsd, nowPrefix)}</div>
+            </div>
+            <button class="btn btn-dark" style="width:100%;justify-content:center;" type="button" onclick="selectPackage('${pkg.name} (${pkg.newUsd} USD)')">
+              INICIAR MI PROYECTO ↗
+            </button>
+            <div class="ticket-foot">
+              <span>${pkg.footerLabel}</span>
+              <span>${SITE CONFIG.brand Name} ©</span>
+            </div>
+          </div>
+        `;
+        (pkg.chapter === 1 ? ch1 : ch2).appendChild(card);
+      });
+
+      document.querySelectorAll("[data-price-usd]").forEach(el => {
+        const usd = Number(el.getAttribute("data-price-usd"));
+        el.textContent = format Money(MXN);
+      });
+    }
+
+    window.selectPackage = function(pkgLabel) {
+      const sel = document.getElementById("c-pkg");
+      for (const opt of sel.options) {
+        if (opt.value.toLowerCase().includes(pkgLabel.split("(")[0].trim().toLowerCase())) {
+          sel.value = opt.value;
+          break;
+        }
+      }
+      window.location.hash = "#/contact/";
+    };
+
+    function initLazySocialEmbeds() {
+      const container = document.getElementById("ig-feed-container");
+      container.innerHTML = SITE_CONFIG.igPostUrls.map((url, idx) => `
+        <div class="ig-slot">
+          <blockquote class="instagram-media" data-instgrm-permalink="${url}" data-instgrm-version="14" style="width:100%;margin:0;">
+            <p style="font-family:var(--font-mono);font-size:0.82rem;color:var(--muted);">
+              Publicación #0${idx + 1} en Instagram (@${SITE_CONFIG.instagramHandle})<br/><br/>
+              <a href="${url}" target="_blank" rel="noopener" class="btn btn-outline">Abrir publicación ↗</a>
+            </p>
+          </blockquote>
+        </div>
+      `).join("");
+
+      const observer = new IntersectionObserver((entries) => {
+        if (!entries.some(e => e.isIntersecting)) return;
+        observer.disconnect();
+        const s = document.createElement("script");
+        s.src = "https://www.instagram.com/embed.js";
+        s.async = true;
+        s.onload = () => { if (window.instgrm) window.instgrm.Embeds.process(); };
+        document.body.appendChild(s);
+      }, { root Margin: "150px" });
+      observer.observe(container);
+    }
+
+    function initAssistant() {
+      const log = document.getElementById("chat-log");
+      const form = document.getElementById("chat-form");
+      const input = document.getElementById("chat-input");
+
+      const addMsg = (text, who) => {
+        const div = document.createElement("div");
+        div.className = `msg ${who}`;
+        div.textContent = text;
+        log.appendChild(div);
+        log.scrollTop = log.scrollHeight;
+      };
+
+      add Msg(`Hola, soy ${SITE CONFIG.assistant Name}, asistente de ${SITE CONFIG.brand Name}. Tenemos tarifas accesibles con 50% de descuento en paquetes web. ¿En qué te ayudó?`, "bot");
+
+      const answer = (q) => {
+        const t = q.toLowerCase();
+        if (t.includes("essential") || t.includes("299")) {
+          return "THE ESSENTIAL ahora cuesta 299 USD (antes 599 USD). Incluye landing page estratégica y una experiencia 3D única pensada para convertir visitas.";
+        }
+        if (t.includes("destacado") || t.includes("recomendado") || t.includes("icon")) {
+          return "THE ICON es nuestra experiencia destacada: hasta 6 secciones, estrategia y dirección visual inmersiva por 499 USD (antes 999 USD).";
+        }
+        if (t.includes("store") || t.includes("tienda")) {
+          return "THE STORE incluye catálogo, pagos y estructura escalable desde 649 USD o cotización personalizada según tu número de productos.";
+        }
+        if (t.includes("red") || t.includes("instagram") || t.includes("facebook") || t.includes("whatsapp")) {
+          return `Puedes escribirnos directo por WhatsApp al ${SITE CONFIG.phone Display}, en Instagram @${SITE_CONFIG.instagramHandle} o desde nuestra sección #/contact/.`;
+        }
+        return `Con gusto lo revisamos contigo. Puedes elegir un paquete en la sección 03 o enviarnos tus datos en #/contacto/ para agendar tu e-coffee gratuito.`;
+      };
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = input.value.trim();
+        if (!val) return;
+        addMsg(val, "user");
+        input.value = "";
+        setTimeout(() => addMsg(answer(val), "bot"), 260);
+      });
+
+      document.querySelectorAll("[data-ask]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const q = btn.getAttribute("data-ask");
+          addMsg(q, "user");
+          setTimeout(() => addMsg(answer(q), "bot"), 240);
+        });
+      });
+    }
+
+    function handleHashRoute() {
+      const hash = window.location.hash || "#/";
+      const clean = hash.replace(/^#/, "");
+      const target = document.querySelector(`[data-route="${clean}"]`)
+        || document.querySelector(`[data-route="${clean.replace(/\/$/, "")}"]`);
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth" });
+      }
+      document.getElementById("menu-overlay").classList.remove("is-open");
+    }
+
+    let audio Ctx = null;
+    let audio Osc = null;
+    let audio = false;
+
+    function toggleAudio(forceOn = null) {
+      const btn = document.getElementById("sound-toggle");
+      const wantOn = forceOn !== null ? forceOn : !audioOn;
+      if (wantOn && !audioOn) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) {
+          audioCtx = audioCtx || new Ctx();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const gain = audioCtx.createGain();
+          gain.gain.value = 0.018;
+          audioOsc = audioCtx.createOscillator();
+          audios.type = "sine";
+          audioOsc.frequency.value = 110;
+          audioOsc.connect(gain);
+          gain.connect(audioCtx.destination);
+          audios.start();
+          audio = true;
+        }
+      } else if (!wantOn && audioOn) {
+        if (audioOsc) { audioOsc.stop(); audioOsc.disconnect(); audioOsc = null; }
+        audio On = false;
+      }
+      btn.text Content = `Sonido: ${audio ? "ON" : "OFF"}`;
+    }
+
+    function init3DBackground() {
+      const canvas = document.getElementById("bg-canvas");
+      if (window.THREE) {
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.z = 6.5;
+
+        const geo = new THREE.TorusKnotGeometry(1.75, 0.42, 120, 18);
+        const mat = new THREE.MeshBasicMaterial({ color: 0xd4ff3f, wireframe: true, transparent: true, opacity: 0.22 });
+        const knot = new THREE.Mesh(geo, mat);
+        scene.add(knot);
+
+        const pGeo = new THREE.BufferGeometry();
+        const count = 360;
+        const pos = new Float32Array(count * 3);
+        for (let i = 0; i < count * 3; i++) pos[i] = (Math.random() - 0.5) * 16;
+        pGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+        const pts = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xf3f0e8, size: 0.035, opacity: 0.55, transparent: true }));
+        scene.add(pts);
+
+        let mx = 0, my = 0;
+        window.addEventListener("mousemove", (e) => {
+          mx = (e.clientX / window.innerWidth - 0.5) * 0.6;
+          my = (e.clientY / window.innerHeight - 0.5) * 0.6;
+        });
+
+        window.addEventListener("resize", () => {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        const animate = () => {
+          requestAnimationFrame(animate);
+          knot.rotation.x += 0.0028;
+          knot.rotation.y += 0.0038;
+          knot.position.x += (mx - knot.position.x) * 0.04;
+          knot.position.y += (-my - knot.position.y) * 0.04;
+          pts.rotation.y -= 0.0008;
+          renderer.render(scene, camera);
+        };
+        animate();
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      apply Brand Data();
+      render Portfolio();
+      renderPackages();
+      init Lazy Social Embeds();
+      init Assistant();
+      init3DBackground();
+
+      if (window.location.hash && window.location.hash !== "#/") {
+        document.getElementById("gate").classList.add("is-hidden");
+        setTimeout(handleHashRoute, 150);
+      }
+
+      document.getElementById("enter-audio").addEventListener("click", () => {
+        toggleAudio(true);
+        document.getElementById("gate").classList.add("is-hidden");
+      });
+      document.getElementById("enter-silent").addEventListener("click", () => {
+        toggle Audio(false);
+        document.getElementById("gate").classList.add("is-hidden");
+      });
+      document.getElementById("sound-toggle").addEventListener("click", () => toggleAudio());
+
+      document.getElementById("menu-open").addEventListener("click", () => document.getElementById("menu-overlay").classList.add("is-open"));
+      document.getElementById("menu-close").addEventListener("click", () => document.getElementById("menu-overlay").classList.remove("is-open"));
+      window.addEventListener("hashchange", handleHashRoute);
+
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("is-active"));
+          btn.classList.add("is-active");
+          render Portfolio(btn.getAttribute("data-filter"));
+        });
+      });
+
+      document.getElementById("curr-usd").addEventListener("click", () => {
+        activeCurrency = "USD";
+        document.getElementById("curr-usd").classList.add("is-active");
+        document.getElementById("curr-mxn").classList.remove("is-active");
+        renderPackages();
+      });
+      document.getElementById("curr-mxn").addEventListener("click", () => {
+        activeCurrency = "MXN";
+        document.getElementById("curr-mxn").classList.add("is-active");
+        document.getElementById("curr-usd").classList.remove("is-active");
+        renderPackages();
+      });
+
+      document.getElementById("copy-ig").addEventListener("click", () => {
+        navigator.clipboard?.writeText(`@${SITE_CONFIG.instagramHandle}`);
+        document.getElementById("copy-ig").textContent = "¡Copiado!";
+      });
+
+      document.getElementById("contact-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("c-name").value.trim();
+        const email = document.getElementById("c-email").value.trim();
+        const pkg = document.getElementById("c-pkg").value;
+        const msg = document.getElementById("c-msg").value.trim();
+        const subject = encodeURIComponent(`[${SITE_CONFIG.brandName}] Solicitud: ${pkg}`);
+        const body = encodeURIComponent(`Nombre: ${name}\Correo: ${email}\Paquete: ${pkg}\n\n Mensaje:\n${msg}`);
+        document.getElementById("form-status").textContent = "Abriendo tu cliente de correo con los datos listos…";
+        window.location.href = `mailto:${SITE_CONFIG.email}?subject=${subject}&body=${body}`;
+      });
+
+      document.getElementById("send-wa").addEventListener("click", () => {
+        const name = document.getElementById("c-name").value.trim() || "Cliente";
+        const pkg = document.getElementById("c-pkg").value;
+        const msg = document.getElementById("c-msg").value.trim() || "Quiero información sobre este paquete.";
+        const text = encodeURIComponent(`Hola ${SET_CONFIG.brand Name}, soy ${name}. Me interesa: ${pkg}. ${msg}`);
+        window.open(`https://wa.me/${SITE_CONFIG.whatsappDigits}?text=${text}`, "_blank", "noopener");
+      });
+    });
+  </script>
+</body>
+</html>
